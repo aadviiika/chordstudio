@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chord Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">CHORD<em>STUDIO</em></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="builder">
+        <span class="tab-icon">⬡</span> CHORD BUILDER
+      </button>
+      <button class="tab-btn" data-tab="queue">
+        <span class="tab-icon">▤</span> TRY LOOPS
+      </button>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════ CHORD BUILDER TAB ═══════════════════ -->
+  <section id="tab-builder" class="tab-section active">
+    <div class="builder-layout">
+
+      <!-- LEFT: Controls -->
+      <aside class="builder-sidebar">
+        <div class="sidebar-section">
+          <div class="section-label">INSTRUMENT</div>
+          <div class="instrument-grid" id="instrument-grid">
+            <button class="inst-btn active" data-inst="grandpiano">🎹 Grand Piano</button>
+            <button class="inst-btn" data-inst="electricpiano">🎹 Electric Piano</button>
+            <button class="inst-btn" data-inst="strings">🎻 Strings</button>
+            <button class="inst-btn" data-inst="organ">🎵 Organ</button>
+            <button class="inst-btn" data-inst="ambientpad">🌊 Ambient Pad</button>
+            <button class="inst-btn" data-inst="acoustic">🎸 Acoustic Guitar</button>
+            <button class="inst-btn" data-inst="electricclean">🎸 Electric Clean</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label">EFFECTS</div>
+          <div class="effect-row">
+            <label>Reverb</label>
+            <input type="range" id="fx-reverb" min="0" max="1" step="0.01" value="0.3" />
+            <span class="fx-val" id="fx-reverb-val">30%</span>
+          </div>
+          <div class="effect-row">
+            <label>Sustain</label>
+            <input type="range" id="fx-sustain" min="0.1" max="4" step="0.1" value="1.5" />
+            <span class="fx-val" id="fx-sustain-val">1.5s</span>
+          </div>
+          <div class="effect-row">
+            <label>Chorus</label>
+            <input type="range" id="fx-chorus" min="0" max="1" step="0.01" value="0" />
+            <span class="fx-val" id="fx-chorus-val">0%</span>
+          </div>
+          <div class="effect-row">
+            <label>Delay</label>
+            <input type="range" id="fx-delay" min="0" max="1" step="0.01" value="0" />
+            <span class="fx-val" id="fx-delay-val">0%</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label">TEMPO & TIME</div>
+          <div class="effect-row">
+            <label>BPM</label>
+            <input type="range" id="ctrl-bpm" min="40" max="220" step="1" value="90" />
+            <span class="fx-val" id="bpm-val">90</span>
+          </div>
+          <div class="effect-row">
+            <label>Time Sig</label>
+            <select id="ctrl-timesig">
+              <option value="4">4/4</option>
+              <option value="3">3/4</option>
+              <option value="2">2/4</option>
+              <option value="6">6/8</option>
+              <option value="5">5/4</option>
+              <option value="7">7/8</option>
+            </select>
+          </div>
+          <div class="effect-row">
+            <label>Bars/Chord</label>
+            <select id="ctrl-bars">
+              <option value="0.5">½ bar</option>
+              <option value="1" selected>1 bar</option>
+              <option value="2">2 bars</option>
+              <option value="4">4 bars</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label">METRONOME</div>
+          <div class="metronome-card">
+            <button class="btn-metronome" id="met-toggle">
+              <span class="met-icon">🥁</span> METRO <span class="met-badge off">OFF</span>
+            </button>
+            <div class="met-visual">
+              <div class="met-beat-indicator" id="met-beat-indicator"></div>
+              <div class="met-pips" id="met-pips"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Chord picker + sequencer -->
+      <main class="builder-main">
+        <div class="chord-picker-header">
+          <div class="section-label">CHORD LIBRARY</div>
+          <div class="picker-filters">
+            <div class="root-selector" id="root-selector"></div>
+            <div class="quality-selector" id="quality-selector"></div>
+          </div>
+        </div>
+
+        <div class="chord-grid" id="chord-grid"></div>
+
+        <!-- Per-chord bar override picker -->
+        <div class="chord-bar-picker-row">
+          <span class="cbp-label">BARS PER CHORD (OVERRIDE)</span>
+          <div class="cbp-options" id="cbp-options">
+            <button class="cbp-btn active" data-bars="default">Default</button>
+            <button class="cbp-btn" data-bars="0.5">½</button>
+            <button class="cbp-btn" data-bars="1">1</button>
+            <button class="cbp-btn" data-bars="2">2</button>
+            <button class="cbp-btn" data-bars="4">4</button>
+          </div>
+        </div>
+
+        <div class="sequence-header">
+          <div class="section-label">SEQUENCE</div>
+          <div class="sequence-controls">
+            <button class="btn-sm" id="seq-clear">✕ CLEAR</button>
+            <button class="btn-sm" id="seq-save">💾 SAVE LOOP</button>
+          </div>
+        </div>
+
+        <div class="sequence-drop-zone" id="sequence-zone">
+          <div class="seq-hint" id="seq-hint">Click chords above to add them here — then hit PLAY ↓</div>
+          <div class="sequence-slots" id="sequence-slots"></div>
+        </div>
+
+        <div class="playback-bar">
+          <button class="btn-play" id="play-btn">
+            <span id="play-icon">▶</span>
+            <span id="play-label">PLAY LOOP</span>
+          </button>
+          <div class="playback-indicator" id="playback-indicator">
+            <div class="beat-dots" id="beat-dots"></div>
+            <div class="current-chord-display" id="current-chord-display">—</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT: Saved loops -->
+      <aside class="builder-sidebar-right">
+        <div class="section-label">SAVED LOOPS</div>
+        <div class="saved-loops" id="saved-loops">
+          <div class="no-loops">No saved loops yet.</div>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TRY LOOPS (QUEUE) TAB ═══════════════════ -->
+  <section id="tab-queue" class="tab-section">
+    <div class="queue-layout">
+
+      <!-- LEFT: Available saved loops to add -->
+      <aside class="queue-sidebar">
+        <div class="section-label">YOUR SAVED LOOPS</div>
+        <p class="queue-hint-text">Click <strong>+ ADD</strong> to put a loop in the queue.</p>
+        <div class="queue-available" id="queue-available">
+          <div class="no-loops">No saved loops yet. Build some in Chord Builder first.</div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Queue + playback -->
+      <main class="queue-main">
+        <div class="queue-header">
+          <div class="section-label">LOOP QUEUE</div>
+          <div class="queue-controls">
+            <button class="btn-sm" id="queue-clear-btn">✕ CLEAR QUEUE</button>
+          </div>
+        </div>
+
+        <div class="queue-drop-zone">
+          <div class="queue-empty-hint" id="queue-empty-hint">Add loops from the left panel to build your queue.</div>
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+
+        <!-- Queue playback bar -->
+        <div class="playback-bar queue-playback-bar">
+          <button class="btn-play" id="queue-play-btn">
+            <span id="queue-play-icon">▶</span>
+            <span id="queue-play-label">PLAY QUEUE</span>
+          </button>
+          <div class="playback-indicator">
+            <div class="beat-dots" id="queue-beat-dots"></div>
+            <div class="queue-now-playing" id="queue-now-playing">
+              <span class="qnp-loop" id="qnp-loop">—</span>
+              <span class="qnp-chord" id="qnp-chord"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress strip: shows all loops in queue with current highlighted -->
+        <div class="queue-progress-strip" id="queue-progress-strip"></div>
+      </main>
+
+    </div>
+  </section>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="js/chords.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/sequencer.js"></script>
+  <script src="js/metronome.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
